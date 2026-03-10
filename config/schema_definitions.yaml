@@ -1,0 +1,378 @@
+# =============================================================================
+# NEST 2.0 - Schema Definitions
+# =============================================================================
+# This file defines the expected schemas for each of the 9 source file types.
+# Used for validation during ingestion and for documentation.
+#
+# Structure:
+#   file_type:
+#     description: Brief description of the file
+#     required_columns: List of columns that must be present
+#     optional_columns: List of columns that may be present
+#     key_columns: Columns used for identification/joining
+#     notes: Any special handling notes
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# 1. EDC METRICS - Primary subject-level operational data
+# -----------------------------------------------------------------------------
+edc_metrics:
+  description: >
+    Comprehensive EDC metrics at subject level including visit status,
+    query counts, CRF status, signatures, and data quality indicators.
+    This is the main source file with multi-row headers.
+  
+  sheets:
+    - Subject Level Metrics
+    - Region_Country View
+    - Query Report - Cumulative
+    - PI Signature Report
+    - SDV
+    - CRF Freeze
+    - CRF Locked
+  
+  required_columns:
+    # Identification columns (after flattening)
+    - Project Name
+    - Region
+    - Country
+    - Site ID
+    - Subject ID
+    - Subject Status
+  
+  key_columns:
+    - Project Name
+    - Site ID
+    - Subject ID
+  
+  important_metrics:
+    # These columns contain key operational metrics
+    - Missing Visits
+    - Missing Page
+    - "# Coded terms"
+    - "# Uncoded Terms"
+    - "# Open issues in LNR"
+    - "# Open Issues reported for 3rd party reconciliation in EDRR"
+    - Inactivated forms and folders
+    - "# eSAE dashboard review for DM"
+    - "# eSAE dashboard review for safety"
+    - "# DM Queries"
+    - "# Clinical Queries"
+    - "# Safety Queries"
+    - "# Total Queries"
+    - "# CRFs Frozen"
+    - "# CRFs Locked"
+    - "# CRFs Signed"
+    - CRFs Never Signed
+    - Broken Signatures
+  
+  notes: >
+    Multi-row headers require special handling. Use header=[0,1] and flatten.
+    Column names will have parent category prefix after flattening.
+
+# -----------------------------------------------------------------------------
+# 2. VISIT PROJECTION TRACKER - Missing visits tracking
+# -----------------------------------------------------------------------------
+visit_tracker:
+  description: >
+    Tracks projected subject visits that have not occurred or been entered,
+    including days outstanding for each missing visit.
+  
+  sheets:
+    - Missing Visits
+  
+  required_columns:
+    - Country
+    - Site
+    - Subject
+    - Visit
+    - Projected Date
+    - "# Days Outstanding"
+  
+  key_columns:
+    - Site
+    - Subject
+    - Visit
+  
+  notes: >
+    Used to identify visit compliance issues and overdue visits.
+    Join to EDC Metrics via Site + Subject.
+
+# -----------------------------------------------------------------------------
+# 3. MISSING LAB NAME AND RANGES - Lab data gaps
+# -----------------------------------------------------------------------------
+missing_lab:
+  description: >
+    Identifies missing laboratory names or reference ranges/units
+    for local lab results. Critical for data quality.
+  
+  sheets:
+    - Missing_Lab_Name_and_Missing
+  
+  required_columns:
+    - Country
+    - Site number
+    - Subject
+    - Visit
+    - Form Name
+    - Lab category
+    - Lab Name
+    - Lab Date
+    - Test Name
+    - Test description
+    - Issue
+    - Comments
+  
+  key_columns:
+    - Site number
+    - Subject
+    - Visit
+    - Test Name
+  
+  notes: >
+    Sheet name may vary slightly between studies.
+    Issue column indicates type: "Missing Lab name", "Ranges/ Units not entered"
+
+# -----------------------------------------------------------------------------
+# 4. SAE DASHBOARD - Serious Adverse Event tracking
+# -----------------------------------------------------------------------------
+sae_dashboard:
+  description: >
+    Tracks SAE discrepancies from both Data Management and Safety perspectives.
+    Contains two sheets that are combined during ingestion.
+  
+  sheets:
+    - SAE Dashboard_DM
+    - SAE Dashboard_Safety
+  
+  required_columns:
+    - Discrepancy ID
+    - Study ID
+    - Site
+    - Patient ID
+    - Review Status
+    - Action Status
+  
+  dm_specific_columns:
+    - Country
+    - Form Name
+    - Discrepancy Created Timestamp in Dashboard
+  
+  safety_specific_columns:
+    - Case Status
+    - Discrepancy Created Timestamp in Dashboard
+  
+  key_columns:
+    - Discrepancy ID
+    - Patient ID
+  
+  notes: >
+    Both sheets are loaded and combined with a source_sheet indicator column.
+    Critical for safety blocking status.
+
+# -----------------------------------------------------------------------------
+# 5. INACTIVATED FORMS AND LOGLINES - Audit trail for inactivations
+# -----------------------------------------------------------------------------
+inactivated:
+  description: >
+    Logs all inactivated data pages and records with reasons.
+    Important for audit trail and understanding data changes.
+  
+  required_columns:
+    - Country
+    - Site
+    - Subject
+    - Folder
+    - Form
+    - Data on Form/Record
+    - RecordPosition
+    - Audit Action
+  
+  key_columns:
+    - Site
+    - Subject
+    - Form
+  
+  notes: >
+    Audit Action describes the inactivation type and reason.
+    Data on Form/Record indicates if data existed (Y/N).
+
+# -----------------------------------------------------------------------------
+# 6. GLOBAL MISSING PAGES REPORT - Missing CRF pages
+# -----------------------------------------------------------------------------
+missing_pages:
+  description: >
+    Details missing CRF pages at individual visit level for each subject.
+    Key for identifying specific data entry gaps.
+  
+  required_columns:
+    - Study Name
+    - SiteGroupName(CountryName)
+    - SiteNumber
+    - SubjectName
+    - Overall Subject Status
+    - FolderName
+    - FormName
+    - "No. #Days Page Missing"
+  
+  optional_columns:
+    - Visit Level Subject Status
+    - Visit date
+    - Form Type (Summary or Visit)
+  
+  key_columns:
+    - SiteNumber
+    - SubjectName
+    - FolderName
+    - FormName
+  
+  notes: >
+    Days missing indicates urgency. High values need immediate attention.
+
+# -----------------------------------------------------------------------------
+# 7. COMPILED EDRR - Third-party data reconciliation
+# -----------------------------------------------------------------------------
+edrr:
+  description: >
+    Summarizes unresolved third-party data reconciliation issues per subject.
+    EDRR = External Data Reconciliation Review.
+  
+  sheets:
+    - OpenIssuesSummary
+  
+  required_columns:
+    - Study
+    - Subject
+    - Total Open issue Count per subject
+  
+  key_columns:
+    - Study
+    - Subject
+  
+  notes: >
+    Simple summary format. Issues block database lock if unresolved.
+
+# -----------------------------------------------------------------------------
+# 8. GLOBAL CODING REPORT - MedDRA - Medical terminology coding
+# -----------------------------------------------------------------------------
+meddra:
+  description: >
+    Records all medical terms requiring MedDRA coding (adverse events,
+    medical history) with their coding status.
+  
+  required_columns:
+    - Study
+    - Dictionary
+    - Dictionary Version number
+    - Subject
+    - Form
+    - Form OID
+    - Logline
+    - Field OID
+    - Coding Status
+    - Require Coding
+  
+  optional_columns:
+    - MedDRA Coding Report
+    - Supplement Term Value1
+  
+  key_columns:
+    - Subject
+    - Form
+    - Logline
+  
+  coding_status_values:
+    - Coded Term
+    - UnCoded Term
+  
+  notes: >
+    Uncoded terms requiring coding must be resolved before DB lock.
+    Filter by Require Coding = Yes and Coding Status = UnCoded Term.
+
+# -----------------------------------------------------------------------------
+# 9. GLOBAL CODING REPORT - WHO DRUG - Medication coding
+# -----------------------------------------------------------------------------
+whodrug:
+  description: >
+    Records all medications requiring WHO Drug dictionary coding
+    with their coding status.
+  
+  required_columns:
+    - Study
+    - Dictionary
+    - Dictionary Version number
+    - Subject
+    - Form
+    - Form OID
+    - Logline
+    - Field OID
+    - Coding Status
+    - Require Coding
+  
+  optional_columns:
+    - WHODrug Coding Report
+    - Trade Name
+  
+  key_columns:
+    - Subject
+    - Form
+    - Logline
+  
+  coding_status_values:
+    - Coded Term
+    - UnCoded Term
+  
+  notes: >
+    Similar structure to MedDRA but for medication coding.
+    Trade Name field may contain medication identifier.
+
+# =============================================================================
+# COMMON IDENTIFIER MAPPINGS
+# =============================================================================
+# These mappings help standardize identifiers across different file types
+# where naming conventions vary.
+# =============================================================================
+
+identifier_mappings:
+  site_columns:
+    - Site ID
+    - Site
+    - Site number
+    - SiteNumber
+    - Study Site Number
+  
+  subject_columns:
+    - Subject ID
+    - Subject
+    - SubjectName
+    - Patient ID
+  
+  study_columns:
+    - Project Name
+    - Study
+    - Study ID
+    - Study Name
+  
+  country_columns:
+    - Country
+    - SiteGroupName(CountryName)
+
+# =============================================================================
+# VALIDATION RULES
+# =============================================================================
+# General validation rules applied during ingestion
+# =============================================================================
+
+validation_rules:
+  # Minimum rows expected (0 is valid for some files)
+  min_rows: 0
+  
+  # Maximum percentage of null values allowed in key columns
+  max_null_percentage: 50
+  
+  # Required metadata columns (added during ingestion)
+  metadata_columns:
+    - _study_id
+    - _source_file
+    - _file_type
+    - _ingestion_timestamp

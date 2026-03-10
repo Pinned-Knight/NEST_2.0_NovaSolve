@@ -1,0 +1,20 @@
+{
+  "transformation_timestamp": "2026-02-03T19:37:31.853429",
+  "duration_seconds": 9.980254,
+  "tables": {
+    "dim_study": 23,
+    "dim_site": 3424,
+    "dim_subject": 57997,
+    "fact_visits": 1595,
+    "fact_sae": 26870,
+    "fact_coding": 808581,
+    "fact_lab_issues": 20669,
+    "fact_missing_pages": 5897,
+    "fact_edrr": 891,
+    "fact_inactivated": 66829,
+    "fact_edc_quality": 57997
+  },
+  "total_rows": 1050773,
+  "bronze_path": "C:\\Users\\Tanay\\Desktop\\Projects\\Novartis\\data\\bronze",
+  "silver_path": "C:\\Users\\Tanay\\Desktop\\Projects\\Novartis\\data\\silver"
+}

@@ -1,0 +1,239 @@
+# Collaboration & Issue Tracking Configuration
+
+# Available roles for issue assignment
+roles:
+  - Safety Team
+  - Data Management
+  - CRA
+  - Site Coordinator
+  - Medical Coder
+  - Study Lead
+  - Clinical Operations Director
+
+# Severity levels
+severities:
+  - Critical
+  - High
+  - Medium
+  - Low
+
+# Issue statuses
+statuses:
+  - Open
+  - InProgress
+  - Resolved
+
+# =============================================================================
+# SIGNAL INTELLIGENCE CONFIGURATION
+# =============================================================================
+
+# Stability classification thresholds (days)
+stability_thresholds:
+  emerging: 7       # < 7 days = Emerging
+  persistent: 30    # 7-30 days = Persistent
+  # > 30 days = Chronic
+
+# Risk context thresholds (issue rate percentage)
+risk_rate_thresholds:
+  low: 10           # < 10% = Low severity
+  medium: 25        # 10-25% = Medium severity
+  # > 25% = High severity
+
+# Signals that get Critical override in Phase I trials
+critical_override_signals:
+  - signal_safety_alert
+  - signal_dqi_critical
+
+# Decision matrix (stability + severity → decision)
+# Critical → Act Now
+# Chronic + Medium/High → Act Now
+# Persistent → Prepare
+# Emerging → Monitor
+
+# =============================================================================
+# ACTION PLAN MAPPINGS
+# =============================================================================
+
+action_plans:
+  signal_safety_alert:
+    role: Safety Team
+    action: "Review SAE discrepancies and reconcile with safety database within 24 hours. Escalate unresolved discrepancies to Medical Monitor."
+    timeline: "24 hours"
+    escalation_path: "Safety Team → Medical Monitor → Sponsor Safety"
+    
+  signal_high_open_queries:
+    role: Data Management
+    action: "Prioritize resolution of oldest queries. Contact site for clarification on queries >14 days old. Batch similar queries for efficient resolution."
+    timeline: "48-72 hours"
+    escalation_path: "DM → CRA → Site Coordinator"
+    
+  signal_overdue_signatures:
+    role: CRA
+    action: "Contact PI/Sub-I for signature completion. Verify delegation log is current. Schedule monitoring visit if patterns persist."
+    timeline: "5 business days"
+    escalation_path: "CRA → Site Monitor Lead → Study Lead"
+    
+  signal_never_signed_crfs:
+    role: CRA
+    action: "Identify root cause (training gap, system access, workload). Provide targeted support. Consider delegation log updates."
+    timeline: "7 business days"
+    escalation_path: "CRA → Clinical Lead → Study Lead"
+    
+  signal_pending_sdv:
+    role: CRA
+    action: "Prioritize SDV completion during next monitoring visit. Focus on critical safety and efficacy data first."
+    timeline: "Next monitoring visit"
+    escalation_path: "CRA → Site Monitor Lead"
+    
+  signal_visit_compliance_risk:
+    role: CRA
+    action: "Review visit schedule adherence. Contact site coordinator to reschedule missed visits. Document protocol deviations if applicable."
+    timeline: "3 business days"
+    escalation_path: "CRA → Site Coordinator → Protocol Team"
+    
+  signal_page_completion_risk:
+    role: Data Management
+    action: "Identify incomplete eCRF pages. Send targeted data entry reminders to site. Verify against source documents during monitoring."
+    timeline: "5 business days"
+    escalation_path: "DM → CRA → Site Coordinator"
+    
+  signal_lab_data_gap:
+    role: CRA
+    action: "Review lab transfer process. Check central lab connectivity. Manually reconcile missing lab values with source."
+    timeline: "5 business days"
+    escalation_path: "CRA → Central Lab Liaison → DM"
+    
+  signal_coding_backlog:
+    role: Medical Coder
+    action: "Prioritize uncoded MedDRA/WHODrug terms. Escalate ambiguous terms to medical review. Update coding dictionary if needed."
+    timeline: "7 business days"
+    escalation_path: "Medical Coder → Coding Lead → Medical Monitor"
+    
+  signal_edrr_block:
+    role: Data Management
+    action: "Investigate EDC-EDRR reconciliation discrepancy. Verify transfer specifications. Coordinate with vendor if systemic."
+    timeline: "48 hours"
+    escalation_path: "DM → EDC Admin → Vendor"
+    
+  signal_dqi_critical:
+    role: Study Lead
+    action: "Conduct root cause analysis for critical DQI. Schedule site remediation call. Consider increased monitoring frequency."
+    timeline: "24-48 hours"
+    escalation_path: "Study Lead → Clinical Operations Director → Sponsor"
+    
+  signal_dqi_needs_attention:
+    role: Study Lead
+    action: "Review contributing factors to DQI decline. Prioritize top 3 issue categories for site improvement plan."
+    timeline: "1 week"
+    escalation_path: "Study Lead → CRA → Site"
+
+# =============================================================================
+# ORIGINAL AUTO-ASSIGNMENT RULES
+# =============================================================================
+
+# Auto-assignment rules (signal type -> suggested role)
+
+# Used to pre-fill the assignment dropdown when creating issues from signals
+signal_to_role:
+  signal_safety_alert: Safety Team
+  signal_high_open_queries: Data Management
+  signal_overdue_signatures: CRA
+  signal_visit_compliance_risk: CRA
+  signal_page_completion_risk: Data Management
+  signal_lab_data_gap: CRA
+  signal_coding_backlog: Medical Coder
+  signal_edrr_block: Data Management
+  signal_dqi_critical: Study Lead
+  signal_dqi_needs_attention: Study Lead
+
+# Signal display names for better readability
+signal_display_names:
+  signal_safety_alert: "Safety Alert (SAE Issues)"
+  signal_high_open_queries: "High Open Queries"
+  signal_overdue_signatures: "Overdue Signatures"
+  signal_visit_compliance_risk: "Visit Compliance Risk"
+  signal_page_completion_risk: "Page Completion Risk"
+  signal_lab_data_gap: "Lab Data Gap"
+  signal_coding_backlog: "Coding Backlog"
+  signal_edrr_block: "EDRR Reconciliation Block"
+  signal_dqi_critical: "Critical DQI Score"
+  signal_dqi_needs_attention: "DQI Needs Attention"
+
+# =============================================================================
+# AUTO-DETECTION CONFIGURATION (Governance-Driven)
+# =============================================================================
+
+auto_detection:
+  # Master switch - set to false to disable all auto-detection
+  enabled: true
+
+  # Feature toggles
+  auto_create_issues: true
+  auto_resolve_issues: true
+
+  # ---------------------------------------------------------------------------
+  # Source selection: 'governance_state' (new) or 'gold_signals' (legacy)
+  # When 'governance_state', reads data/collaboration/governance_state.parquet
+  # and uses intervention_priority as the trigger.
+  # Falls back to 'gold_signals' automatically if governance_state.parquet
+  # does not exist.
+  # ---------------------------------------------------------------------------
+  source: governance_state
+
+  # ---------------------------------------------------------------------------
+  # GOVERNANCE MODE: Which intervention priority tiers trigger issue creation
+  # ---------------------------------------------------------------------------
+  create_for_priorities:
+    - Immediate Action Required
+    - Proactive Correction
+    # - Watchlist            # Uncomment to include Watchlist subjects
+    # - Routine Monitoring   # Not recommended
+
+  # Priority tier → Issue severity mapping
+  priority_to_severity:
+    Immediate Action Required: Critical
+    Proactive Correction: High
+    Watchlist: Medium
+    Routine Monitoring: Low
+
+  # Auto-resolution strategy (governance mode only)
+  #   'below_threshold' — resolve when priority drops below create_for_priorities
+  #   'routine_only'    — resolve only when subject reaches Routine Monitoring
+  #   'disabled'        — never auto-resolve
+  auto_resolve_strategy: below_threshold
+
+  # Issue granularity
+  #   'consolidated' — one issue per subject (recommended)
+  #   'per_signal'   — one issue per subject × signal (legacy behaviour)
+  issue_mode: consolidated
+
+  # ---------------------------------------------------------------------------
+  # LEGACY MODE: Signal-based detection (used when source = 'gold_signals')
+  # ---------------------------------------------------------------------------
+  default_severity_by_signal:
+    signal_safety_alert: Critical
+    signal_dqi_critical: Critical
+    signal_high_open_queries: High
+    signal_overdue_signatures: High
+    signal_dqi_needs_attention: Medium
+    signal_visit_compliance_risk: Medium
+    signal_page_completion_risk: Medium
+    signal_lab_data_gap: Medium
+    signal_edrr_block: Medium
+    signal_coding_backlog: Low
+
+  # Optional: Only auto-create issues for these severities (legacy mode only)
+  # only_create_for_severities:
+  #   - Critical
+  #   - High
+
+  # Optional: Exclude certain signals from auto-creation (legacy mode only)
+  # exclude_signals:
+  #   - signal_coding_backlog
+
+  # ---------------------------------------------------------------------------
+  # SHARED SETTINGS
+  # ---------------------------------------------------------------------------
+  max_issues_per_run: 1000
+  log_auto_actions: true
+  log_file: "data/collaboration/auto_detection.log"

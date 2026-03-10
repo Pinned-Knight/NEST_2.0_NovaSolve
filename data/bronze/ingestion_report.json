@@ -1,0 +1,124 @@
+{
+  "ingestion_timestamp": "2026-02-03T19:34:57.937865",
+  "total_studies": 23,
+  "total_files": 207,
+  "total_rows": 991158,
+  "failed_studies": [],
+  "study_summaries": {
+    "Study_10": {
+      "files_processed": 9,
+      "files_failed": 0,
+      "total_rows": 1579
+    },
+    "Study_11": {
+      "files_processed": 9,
+      "files_failed": 0,
+      "total_rows": 1605
+    },
+    "Study_13": {
+      "files_processed": 9,
+      "files_failed": 0,
+      "total_rows": 1606
+    },
+    "Study_14": {
+      "files_processed": 9,
+      "files_failed": 0,
+      "total_rows": 45
+    },
+    "Study_15": {
+      "files_processed": 9,
+      "files_failed": 0,
+      "total_rows": 580
+    },
+    "Study_16": {
+      "files_processed": 9,
+      "files_failed": 0,
+      "total_rows": 20894
+    },
+    "Study_17": {
+      "files_processed": 9,
+      "files_failed": 0,
+      "total_rows": 3106
+    },
+    "Study_18": {
+      "files_processed": 9,
+      "files_failed": 0,
+      "total_rows": 940
+    },
+    "Study_19": {
+      "files_processed": 9,
+      "files_failed": 0,
+      "total_rows": 1384
+    },
+    "Study_1": {
+      "files_processed": 9,
+      "files_failed": 0,
+      "total_rows": 10432
+    },
+    "Study_20": {
+      "files_processed": 9,
+      "files_failed": 0,
+      "total_rows": 423
+    },
+    "Study_21": {
+      "files_processed": 9,
+      "files_failed": 0,
+      "total_rows": 711205
+    },
+    "Study_22": {
+      "files_processed": 9,
+      "files_failed": 0,
+      "total_rows": 27195
+    },
+    "Study_23": {
+      "files_processed": 9,
+      "files_failed": 0,
+      "total_rows": 22199
+    },
+    "Study_24": {
+      "files_processed": 9,
+      "files_failed": 0,
+      "total_rows": 27397
+    },
+    "Study_25": {
+      "files_processed": 9,
+      "files_failed": 0,
+      "total_rows": 44283
+    },
+    "Study_2": {
+      "files_processed": 9,
+      "files_failed": 0,
+      "total_rows": 6476
+    },
+    "Study_4": {
+      "files_processed": 9,
+      "files_failed": 0,
+      "total_rows": 70281
+    },
+    "Study_5": {
+      "files_processed": 9,
+      "files_failed": 0,
+      "total_rows": 10222
+    },
+    "Study_6": {
+      "files_processed": 9,
+      "files_failed": 0,
+      "total_rows": 2017
+    },
+    "Study_7": {
+      "files_processed": 9,
+      "files_failed": 0,
+      "total_rows": 1510
+    },
+    "Study_8": {
+      "files_processed": 9,
+      "files_failed": 0,
+      "total_rows": 14348
+    },
+    "Study_9": {
+      "files_processed": 9,
+      "files_failed": 0,
+      "total_rows": 11431
+    }
+  }
+}
